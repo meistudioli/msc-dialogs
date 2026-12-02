@@ -13,7 +13,7 @@ const defaults = {
 };
 const booleanAttrs = []; // booleanAttrs default should be false
 const objectAttrs = [];
-const custumEvents = {
+const customEvents = {
   close: 'msc-dialogs-close',
   cancel: 'msc-dialogs-cancel',
   toggle: 'msc-dialogs-toggle',
@@ -356,6 +356,7 @@ export class MscDialogs extends HTMLElement {
     this._onBeforetoggle = this._onBeforetoggle.bind(this);
     this._onToggle = this._onToggle.bind(this);
     this._onClick = this._onClick.bind(this);
+    this._onCommand = this._onCommand.bind(this);
   }
 
   async connectedCallback() {
@@ -384,6 +385,7 @@ export class MscDialogs extends HTMLElement {
     dialog.addEventListener('cancel', this._onCancel, { signal });
     dialog.addEventListener('beforetoggle', this._onBeforetoggle, { signal });
     dialog.addEventListener('toggle', this._onToggle, { signal });
+    this.addEventListener('command', this._onCommand, { signal });
     btnClose.addEventListener('click', this._onClick, { signal });
   }
 
@@ -434,9 +436,9 @@ export class MscDialogs extends HTMLElement {
   }
 
   static get supportedEvents() {
-    return Object.keys(custumEvents).map(
+    return Object.keys(customEvents).map(
       (key) => {
-        return custumEvents[key];
+        return customEvents[key];
       }
     );
   }
@@ -491,7 +493,7 @@ export class MscDialogs extends HTMLElement {
   _onBeforetoggle(event) {
     const { newState, oldState } = event;
 
-    this.#fireEvent(custumEvents.beforetoggle,
+    this.#fireEvent(customEvents.beforetoggle,
       {
         newState,
         oldState,
@@ -505,15 +507,15 @@ export class MscDialogs extends HTMLElement {
   _onToggle(event) {
     const { newState, oldState } = event;
 
-    this.#fireEvent(custumEvents.toggle, { newState, oldState });
+    this.#fireEvent(customEvents.toggle, { newState, oldState });
   }
 
   _onClose() {
-    this.#fireEvent(custumEvents.close);
+    this.#fireEvent(customEvents.close);
   }
 
   _onCancel(event) {
-    this.#fireEvent(custumEvents.cancel,
+    this.#fireEvent(customEvents.cancel,
       {
         preventDefault: () => {
           event.preventDefault();
@@ -525,6 +527,25 @@ export class MscDialogs extends HTMLElement {
   _onClick() {
     if (this.open) {
       this.#nodes.dialog.close();
+    }
+  }
+
+  _onCommand(evt) {
+    const { command = '' } = evt;
+    const { dialog } = this.#nodes;
+
+    switch (command) {
+      case '--show-modal':
+      case 'show-modal': {
+        dialog.showModal();
+        break;
+      }
+
+      case '--close':
+      case 'close': {
+        dialog.close();
+        break;
+      }
     }
   }
 
